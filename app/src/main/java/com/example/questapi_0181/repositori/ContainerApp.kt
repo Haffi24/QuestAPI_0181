@@ -14,6 +14,8 @@ interface ContainerApp {
     val repositoryDataSiswa: RepositoryDataSiswa
 }
 
+
+// Emulator Android -> Laragon
 class DefaultContainerApp : ContainerApp {
     private val baseurl = "http://10.0.2.2/teman-api/"
 
