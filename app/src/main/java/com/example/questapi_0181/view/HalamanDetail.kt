@@ -47,7 +47,7 @@ fun DetailSiswaScreen(
     navigateToEditItem: (Int) -> Unit,
     navigateBack: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: DetailViewModel = viewModel(factory = PenyediaViewModel.Factory)
+    viewModel: DetailViewModel = viewModel(factory = PenyediaViewModel.Factory),
 ) {
     Scaffold(
         topBar = {
@@ -80,6 +80,7 @@ fun DetailSiswaScreen(
         val coroutineScope = rememberCoroutineScope()
         BodyDetailDataSiswa(
             statusUIDetail = viewModel.statusUIDetail,
+            onRetry = { viewModel.getSatuSiswa() },
             onDelete = {
                 coroutineScope.launch {
                     viewModel.hapusSatuSiswa()
@@ -96,21 +97,22 @@ fun DetailSiswaScreen(
 @Composable
 private fun BodyDetailDataSiswa(
     statusUIDetail: StatusUIDetail,
+    onRetry: () -> Unit,
     onDelete: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     Column(
         modifier = modifier.padding(dimensionResource(id = R.dimen.padding_medium)),
         verticalArrangement = Arrangement.spacedBy(dimensionResource(id = R.dimen.padding_medium))
     ) {
-        var deleteConfirmationRequired by rememberSaveable { mutableStateOf(false) }
+        var deleteConfirmationRequired by rememberSaveable { mutableStateOf(value = false) }
         when (statusUIDetail) {
             is StatusUIDetail.Loading -> LoadingScreen()
             is StatusUIDetail.Success -> DetailDataSiswa(
                 siswa = statusUIDetail.satusiswa,
                 modifier = Modifier.fillMaxWidth()
             )
-            is StatusUIDetail.Error -> ErrorScreen(retryAction = {})
+            is StatusUIDetail.Error -> ErrorScreen(retryAction = onRetry)
         }
         OutlinedButton(
             onClick = { deleteConfirmationRequired = true },
@@ -135,7 +137,7 @@ private fun BodyDetailDataSiswa(
 @Composable
 fun DetailDataSiswa(
     siswa: DataSiswa,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     Card(
         modifier = modifier,
@@ -173,7 +175,7 @@ fun DetailDataSiswa(
 private fun BarisDetailData(
     @StringRes labelResID: Int,
     itemDetail: String,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     Row(modifier = modifier) {
         Text(stringResource(labelResID))
@@ -186,7 +188,7 @@ private fun BarisDetailData(
 private fun DeleteConfirmationDialog(
     onDeleteConfirm: () -> Unit,
     onDeleteCancel: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     AlertDialog(
         onDismissRequest = {},
